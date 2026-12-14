@@ -46,7 +46,13 @@ readHash();
 
 // ------------------------------------------------------------------ header
 function header() {
-  return `<div class="eyebrow">Token Launch Radar · model ${esc(R.model_version)} · snapshot ${esc(R.as_of)}</div>
+  return `<header class="top"><div class="top-inner">
+    <div class="brand"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><path d="M12 12 18.5 5.5"/></svg></span>
+    <span class="wordmark">Token Launch Radar</span></div>
+    <div class="meta">Model ${esc(R.model_version)}<br>Snapshot ${esc(R.as_of)}</div>
+  </div></header>
+  <div class="wrap"><div class="intro">
+  <div class="eyebrow">Pre-token farm EV board</div>
   <h1>Which pre-token protocol is<br>worth <span class="glow">farming next?</span></h1>
   <p class="lede">Every protocol in the snapshot with no token yet, priced as an <b>expected value</b> — not a size contest.
   Category multiples are calibrated from this snapshot's own live-token peers, then discounted by how likely that kind of
@@ -59,7 +65,7 @@ function header() {
     <div class="stat"><b>${R.early_size}</b><span>early, below ${usd(R.floor_usd)} floor</span></div>
     <div class="stat"><b>${usd(totalEv)}</b><span>total expected value</span></div>
     <div class="stat"><b>${Math.round((watchEv / totalEv) * 100)}%</b><span>of EV on watchlist</span></div>
-  </div>`;
+  </div></div>`;
 }
 
 // ------------------------------------------------------------- best farm
@@ -128,24 +134,24 @@ function scatter() {
   const logs = R.rows.map((r) => Math.log10(Math.max(r.implied_value_usd, 1)));
   const lo = Math.floor(Math.min(...logs)), hi = Math.ceil(Math.max(...logs));
   const ys = (v) => H - 34 - ((Math.log10(Math.max(v, 1)) - lo) / (hi - lo)) * (H - 70);
-  const col = (p) => (p >= 0.65 ? '#2ee6a8' : p >= 0.4 ? '#fbbf24' : '#fb7185');
+  const col = (p) => (p >= 0.65 ? '#248a3d' : p >= 0.4 ? '#e8a33d' : '#d70015');
   const pts = R.rows.map((r) => `<circle cx="${xs(r.change_7d).toFixed(1)}" cy="${ys(r.implied_value_usd).toFixed(1)}"
     r="${(2.4 + Math.min(5, Math.log10(Math.max(r.tvl_usd, 1)) - 6)).toFixed(1)}" fill="${col(r.launch_prob)}" fill-opacity="0.75">
     <title>${esc(r.name)} — EV ${usd(r.implied_value_usd)}, ${pct(r.change_7d)} 7d, P(launch) ${Math.round(r.launch_prob * 100)}%</title></circle>`).join('');
-  const labels = topFarm.slice(0, 3).map((r) => `<text x="${(xs(r.change_7d) + 9).toFixed(1)}" y="${(ys(r.implied_value_usd) + 3).toFixed(1)}" fill="#e8eef7" font-weight="700">${esc(r.name)}</text>`).join('');
+  const labels = topFarm.slice(0, 3).map((r) => `<text x="${(xs(r.change_7d) + 9).toFixed(1)}" y="${(ys(r.implied_value_usd) + 3).toFixed(1)}" fill="#1d1d1f" font-weight="700">${esc(r.name)}</text>`).join('');
   const grid = [];
-  for (let e = lo; e <= hi; e++) grid.push(`<line x1="${pad}" x2="${W - 14}" y1="${ys(10 ** e)}" y2="${ys(10 ** e)}" stroke="#1c2a44"/>
+  for (let e = lo; e <= hi; e++) grid.push(`<line x1="${pad}" x2="${W - 14}" y1="${ys(10 ** e)}" y2="${ys(10 ** e)}" stroke="rgba(0,0,0,.08)"/>
     <text x="${pad - 6}" y="${ys(10 ** e) + 3}" text-anchor="end">${usd(10 ** e)}</text>`);
   return `<div class="card"><div class="chart-title">Momentum vs expected value</div>
   <div class="chart-sub">Each dot is a board protocol; size is TVL, colour is launch probability. Top-right and green is the sweet spot.</div>
   <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Scatter of 7-day TVL change against expected value">
-  ${grid.join('')}<line x1="${xs(0)}" x2="${xs(0)}" y1="18" y2="${H - 34}" stroke="#2a3d5f" stroke-dasharray="4 4"/>
+  ${grid.join('')}<line x1="${xs(0)}" x2="${xs(0)}" y1="18" y2="${H - 34}" stroke="rgba(0,0,0,.28)" stroke-dasharray="4 4"/>
   ${pts}${labels}
   <text x="${xs(-30)}" y="${H - 12}">-30% TVL / 7d</text><text x="${xs(0)}" y="${H - 12}" text-anchor="middle">0%</text>
   <text x="${xs(30)}" y="${H - 12}" text-anchor="end">+30%</text></svg>
-  <div class="legend"><span><span class="dot" style="background:#2ee6a8"></span>P(launch) ≥ 65%</span>
-  <span><span class="dot" style="background:#fbbf24"></span>40–64%</span>
-  <span><span class="dot" style="background:#fb7185"></span>&lt; 40% — big but unlikely</span></div></div>`;
+  <div class="legend"><span><span class="dot" style="background:#248a3d"></span>P(launch) ≥ 65%</span>
+  <span><span class="dot" style="background:#e8a33d"></span>40–64%</span>
+  <span><span class="dot" style="background:#d70015"></span>&lt; 40% — big but unlikely</span></div></div>`;
 }
 
 // ------------------------------------------------------------------- board
@@ -341,7 +347,7 @@ farm score = 20·EV percentile + 35·P(launch) + 15·momentum
     matter of course. Curator and allocator firms sell a service to other protocols; RWA and CeDeFi issuers answer to
     regulators and equity holders first. That single distinction is most of what a naive TVL ranking gets wrong.</p>
   </div></section>
-  <div class="card">
+  <div class="card live-card">
     <h3>Live-token reference — what launched protocols actually trade at</h3>
     <div style="overflow:auto"><table class="mini"><thead><tr><th>Protocol</th><th>Category</th><th>TVL</th><th>Market cap</th><th>mcap/TVL</th><th>7d</th></tr></thead>
     <tbody>${R.live.slice(0, 10).map((l) => `<tr><td><b>${esc(l.name)}</b></td><td class="dim">${esc(l.category || '—')}</td>
@@ -355,7 +361,7 @@ farm score = 20·EV percentile + 35·P(launch) + 15·momentum
 
 // -------------------------------------------------------------------- main
 function render() {
-  $('#app').innerHTML = `<div class="wrap">${header()}${hero()}
+  $('#app').innerHTML = `${header()}${hero()}
     <section class="charts">${categoryChart()}${scatter()}</section>
     ${boardSection()}${methodology()}
     <footer>Source: ${esc(R.source)} · Snapshot date ${esc(R.as_of)} · Model ${esc(R.model_version)} ·
